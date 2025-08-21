@@ -1,0 +1,69 @@
+<div class="clustering-container">
+  <h2>🎯 Análisis No Supervisado - Segmentación</h2>
+  
+  <div *ngIf="loading" class="loading">
+    <div class="spinner"></div>
+    <p>Procesando clustering...</p>
+  </div>
+
+  <div *ngIf="!loading && clusteringResult" class="clustering-content">
+    
+    <!-- Información del algoritmo -->
+    <div class="algorithm-info">
+      <h3>⚙️ Configuración del Clustering</h3>
+      <div class="algo-details">
+        <p><strong>Algoritmo:</strong> {{ clusteringResult.clusteringAlgorithm }}</p>
+        <p><strong>Número de clusters:</strong> {{ clusteringResult.numberOfClusters }}</p>
+        <p><strong>Variables utilizadas:</strong> Gasto total, frecuencia de compra, antigüedad</p>
+      </div>
+    </div>
+
+    <!-- Clusters encontrados -->
+    <div class="clusters-section">
+      <h3>🎨 Segmentos Identificados</h3>
+      <div class="clusters-grid">
+        <div *ngFor="let cluster of clusteringResult.clusters; let i = index" 
+             class="cluster-card">
+          <div class="cluster-header">
+            <span class="cluster-dot" [style.background-color]="getClusterColor(i)"></span>
+            <h4>{{ cluster.name }}</h4>
+          </div>
+          <p class="cluster-description">{{ cluster.description }}</p>
+          <div class="cluster-stats">
+            <p><strong>{{ cluster.customers.length }}</strong> clientes</p>
+            <p class="cluster-percentage">
+              {{ ((cluster.customers.length / getTotalCustomers()) * 100).toFixed(1) }}% del total
+            </p>
+          </div>
+          <div class="cluster-action">
+            <p><strong>Acción recomendada:</strong></p>
+            <p class="action-text">{{ clusteringResult.recommendedActions[cluster.name] }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Insights del clustering -->
+    <div class="insights-section">
+      <h3>💡 Insights del Análisis</h3>
+      <div class="insights-list">
+        <div *ngFor="let insight of clusteringResult.clusterInsights" class="insight-item">
+          <span class="insight-icon">🔍</span>
+          <span class="insight-text">{{ insight }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recomendaciones estratégicas -->
+    <div class="strategy-section">
+      <h3>🎯 Estrategias por Segmento</h3>
+      <div class="strategy-grid">
+        <div *ngFor="let action of clusteringResult.recommendedActions | keyvalue" 
+             class="strategy-card">
+          <h4>{{ action.key }}</h4>
+          <p>{{ action.value }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

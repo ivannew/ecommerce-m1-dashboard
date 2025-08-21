@@ -1,0 +1,114 @@
+<div class="dashboard-container">
+  <h2>📊 Dashboard Ejecutivo</h2>
+  
+  <div *ngIf="loading" class="loading">
+    <div class="spinner"></div>
+    <p>Cargando datos...</p>
+  </div>
+
+  <div *ngIf="!loading && dashboardData" class="dashboard-content">
+    
+    <!-- KPIs principales -->
+    <div class="kpi-grid">
+      <div class="kpi-card revenue">
+        <div class="kpi-icon">💰</div>
+        <div class="kpi-content">
+          <h3>Ingresos Totales</h3>
+          <p class="kpi-value">{{ formatCurrency(dashboardData.totalRevenue ) }}</p>
+        </div>
+      </div>
+      
+      <div class="kpi-card customers">
+        <div class="kpi-icon">👥</div>
+        <div class="kpi-content">
+          <h3>Total Clientes</h3>
+          <p class="kpi-value">{{ (dashboardData.totalCustomers ) | number }}</p>
+        </div>
+      </div>
+      
+      <div class="kpi-card aov">
+        <div class="kpi-icon">🛒</div>
+        <div class="kpi-content">
+          <h3>Ticket Promedio</h3>
+          <p class="kpi-value">{{ formatCurrency(dashboardData.averageOrderValue ) }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Segmentación de clientes -->
+    <div class="analysis-section">
+      <h3>🎯 Segmentación de Clientes</h3>
+      <div class="segment-grid">
+        <div *ngFor="let segment of dashboardData.customersBySegment | keyvalue" 
+             class="segment-card">
+          <div class="segment-header">
+            <span class="segment-dot" [style.background-color]="getSegmentColor(segment.key)"></span>
+            <h4>{{ segment.key }}</h4>
+          </div>
+          <div class="segment-metrics">
+            <p><strong>{{ segment.value  }}</strong> clientes</p>
+            <p>{{ formatCurrency(dashboardData.revenueBySegment[segment.key] ) }} ingresos</p>
+            <p class="segment-percentage">
+              {{ ((segment.value ) / (dashboardData.totalCustomers ) * 100).toFixed(1) }}% del total
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Distribución por edad -->
+    <div class="analysis-section">
+      <h3>📈 Distribución por Edad</h3>
+      <div class="age-chart">
+        <div *ngFor="let age of dashboardData.ageDistribution | keyvalue" 
+             class="age-bar">
+          <div class="age-label">{{ age.key }}</div>
+          <div class="age-bar-container">
+            <div class="age-bar-fill" 
+                 [style.width.%]="((age.value ) / (dashboardData.totalCustomers ) * 100)">
+            </div>
+            <span class="age-count">{{ age.value }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tendencias mensuales -->
+    <div class="analysis-section">
+      <h3>📅 Tendencias Mensuales (Ingresos)</h3>
+      <div class="trends-chart">
+        <div *ngFor="let month of dashboardData.monthlyTrends | keyvalue" 
+             class="trend-bar">
+          <div class="trend-month">{{ month.key }}</div>
+          <div class="trend-bar-container">
+            <div class="trend-bar-fill" 
+                 [style.height.%]="((month.value ) / getMaxMonthlyValue()) * 100">
+            </div>
+            <span class="trend-value">{{ formatCurrency(month.value ) }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Muestra de clientes -->
+    <div class="analysis-section">
+      <h3>👤 Muestra de Clientes</h3>
+      <div class="customers-table">
+        <div class="table-header">
+          <span>Cliente</span>
+          <span>Edad</span>
+          <span>Frecuencia</span>
+          <span>Gasto Total</span>
+          <span>Categoría Preferida</span>
+        </div>
+        <div *ngFor="let customer of customers" class="table-row">
+          <span>{{ customer.name }}</span>
+          <span>{{ customer.age }} años</span>
+          <span>{{ customer.purchaseFrequency  }} compras</span>
+          <span>{{ formatCurrency(customer.totalSpent ) }}</span>
+          <span>{{ customer.preferredCategory }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -8,6 +8,6 @@ import { serverRoutes } from './app.routes.server';
 @NgModule({
   imports: [AppModule, ServerModule],
   providers: [provideServerRoutesConfig(serverRoutes)],
-  bootstrap: [AppComponent],
+
 })
 export class AppServerModule {}

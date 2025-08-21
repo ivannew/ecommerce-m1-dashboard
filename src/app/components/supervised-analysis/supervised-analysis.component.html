@@ -1,0 +1,78 @@
+<div class="analysis-container">
+  <h2>🤖 Análisis Supervisado - Predicción de Gasto</h2>
+  
+  <div *ngIf="loading" class="loading">
+    <div class="spinner"></div>
+    <p>Analizando modelos...</p>
+  </div>
+
+  <div *ngIf="!loading && analysisResult" class="analysis-content">
+    <!-- Métricas del modelo -->
+    <div class="model-metrics">
+      <h3>📊 Métricas del Modelo</h3>
+      <div class="metrics-grid">
+        <div *ngIf="analysisResult">
+  <div class="metric-card">
+    <h4>Precisión (Accuracy)</h4>
+    <p class="metric-value">{{ (analysisResult.accuracy * 100) | number:'1.2-1' }}%</p>
+  </div>
+</div>
+
+
+<div *ngIf="analysisResult">
+  <div class="metric-card">
+    <h4>RMSE</h4>
+    <p class="metric-value">{{ analysisResult.rmse | number:'1.2-2' }}</p>
+  </div>
+
+  <div class="metric-card">
+    <h4>R² Score</h4>
+    <p class="metric-value">{{ (analysisResult.r2Score * 100) | number:'1.2-1' }}%</p>
+  </div>
+</div>
+
+
+    </div>
+
+    <!-- Importancia de características -->
+    <div class="feature-importance" *ngIf="getFeatureKeys().length > 0">
+      <h3>⚖️ Importancia de Características</h3>
+      <div class="features-chart">
+        <div *ngFor="let feature of getFeatureKeys()" class="feature-bar">
+          <div class="feature-label">{{ feature }}</div>
+          <div class="feature-bar-container">
+            <div class="feature-bar-fill" 
+                 [style.width.%]="getFeatureImportancePercentage(feature)">
+            </div>
+            <span class="feature-percentage">
+              {{ getFeatureImportancePercentage(feature) }}%
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reglas de predicción -->
+ <div class="prediction-rules" *ngIf="predictionRules.length > 0">
+  <h3>📋 Reglas de Predicción del Modelo</h3>
+  <div class="rules-list">
+    <div *ngFor="let rule of predictionRules" class="rule-item">
+      <span class="rule-icon">✓</span>
+      <span class="rule-text">{{ rule }}</span>
+    </div>
+  </div>
+</div>
+
+
+    <!-- Resumen técnico -->
+    <div class="technical-summary">
+      <h3>🔬 Resumen Técnico</h3>
+      <div class="summary-content">
+        <p><strong>Dataset:</strong> {{ analysisResult.totalCustomers }} clientes analizados</p>
+<p><strong>Gasto promedio:</strong> {{ formatCurrency(analysisResult.averageSpending) }}</p>
+<p><strong>Rendimiento:</strong> El modelo explica el {{ (analysisResult.r2Score * 100) | number:'1.2-1' }}% de la varianza en el gasto</p>
+
+      </div>
+    </div>
+  </div>
+</div>

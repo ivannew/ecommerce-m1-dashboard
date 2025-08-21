@@ -1,0 +1,114 @@
+<div class="prediction-container">
+  <h2>🔮 Predicción de Gasto de Cliente</h2>
+  
+  <div class="prediction-content">
+    
+    <!-- Formulario de entrada -->
+    <div class="input-section">
+      <h3>📝 Datos del Cliente</h3>
+      <form class="prediction-form" (ngSubmit)="predictSpending()">
+        
+        <div class="form-group">
+          <label for="age">Edad del cliente:</label>
+          <input type="number" 
+                 id="age" 
+                 [(ngModel)]="customerProfile.age" 
+                 name="age"
+                 min="18" 
+                 max="80" 
+                 class="form-input">
+          <small>Entre 18 y 80 años</small>
+        </div>
+
+        <div class="form-group">
+          <label for="frequency">Frecuencia de compra (últimos 12 meses):</label>
+          <input type="number" 
+                 id="frequency" 
+                 [(ngModel)]="customerProfile.purchaseFrequency" 
+                 name="frequency"
+                 min="0" 
+                 max="100" 
+                 class="form-input">
+          <small>Número de compras realizadas</small>
+        </div>
+
+        <div class="form-group">
+          <label for="months">Meses como cliente:</label>
+          <input type="number" 
+                 id="months" 
+                 [(ngModel)]="customerProfile.monthsAsCustomer" 
+                 name="months"
+                 min="1" 
+                 max="120" 
+                 class="form-input">
+          <small>Antigüedad en la plataforma</small>
+        </div>
+
+        <button type="submit" 
+                class="predict-button" 
+                [disabled]="loading">
+          <span *ngIf="loading" class="button-spinner"></span>
+          {{ loading ? 'Prediciendo...' : '🔮 Predecir Gasto' }}
+        </button>
+      </form>
+    </div>
+
+    <!-- Resultados de predicción -->
+    <div *ngIf="prediction" class="results-section">
+      <h3>📊 Resultados de la Predicción</h3>
+      
+      <div class="prediction-result">
+        <div class="prediction-main">
+          <div class="predicted-amount">
+            <h4>Gasto Predicho Anual:</h4>
+            <p class="amount-value">{{ formatCurrency(prediction.predictedSpending) }}</p>
+          </div>
+          
+          <div class="confidence-meter">
+            <h4>Confianza del Modelo:</h4>
+            <div class="confidence-bar">
+              <div class="confidence-fill" 
+                   [style.width.%]="prediction.confidence * 100">
+              </div>
+            </div>
+            <p class="confidence-text">{{ (prediction.confidence * 100).toFixed(1) }}%</p>
+          </div>
+        </div>
+
+        <div class="segment-classification">
+          <h4>Segmento Asignado:</h4>
+          <div class="segment-badge" [style.background-color]="getSegmentColor(prediction.segment)">
+            {{ prediction.segment }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Recomendaciones -->
+      <div class="recommendations">
+        <h4>💼 Recomendaciones de Marketing:</h4>
+        <ul class="recommendations-list">
+          <li *ngFor="let recommendation of prediction.recommendations" class="recommendation-item">
+            <span class="rec-icon">💡</span>
+            {{ recommendation }}
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Casos de ejemplo -->
+    <div class="examples-section">
+      <h3>💭 Casos de Ejemplo</h3>
+      <div class="examples-grid">
+        <div class="example-card" (click)="setExample(35, 25, 18)">
+          <h4>👑 Cliente VIP</h4>
+          <p>35 años, 25 compras, 18 meses</p>
+          <small>Cliente de alto valor</small>
+        </div>
+        <div class="example-card" (click)="setExample(28, 12, 8)">
+          <h4>🛒 Cliente Frecuente</h4>
+          <p>28 años, 12 compras, 8 meses</p>
+          <small>Comprador regular</small>
+        </div>
+        <div class="example-card" (click)="setExample(45, 5, 24)">
+          <h4>🕒 Cliente Ocasional</h4>
+          <p>45 años, 5 compras, 24 meses</p>
